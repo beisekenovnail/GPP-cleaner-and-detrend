@@ -45,7 +45,7 @@ dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 CHUNK_ROWS <- 10000L                                  # rows per chunk
 N_THREADS  <- max(1L, parallel::detectCores() - 1L)   # fread threads
 FREQ_GUESS <- 23L                                     # ~16-day cadence (~23 per year) for STL
-SSA_MAX_N  <- Inf                                     # cap SSA length if needed
+SSA_MAX_N  <- Inf                                     # use only the most recent N dates for SSA (earlier = NA)
 SSA_L_FRAC <- 1/3                                     # SSA window length L ≈ n/3
 
 # Missing-data normalization
@@ -158,8 +158,11 @@ ssa_anomaly_row <- function(y) {
                       error = function(e) rep(stats::median(y, na.rm = TRUE), n))
     return(y - trend)
   }
+  # Fit only the most recent SSA_MAX_N dates. Earlier dates become NA, so the
+  # result keeps one value per date column.
   if (n > SSA_MAX_N) {
-    y <- tail(y, SSA_MAX_N); n <- length(y)
+    recent <- ssa_anomaly_row(tail(y, SSA_MAX_N))
+    return(c(rep(NA_real_, n - length(recent)), recent))
   }
   L <- max(10L, min(n - 1L, floor(n * SSA_L_FRAC)))   # window length ~ n/3
   ssa_fit <- tryCatch(Rssa::ssa(y, L = L), error = function(e) NULL)
