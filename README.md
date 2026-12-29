@@ -122,6 +122,7 @@ your_data/
 
 ## Troubleshooting
 
+- **“Data row … has … columns instead of …” or “Empty line in the CSV …”:** fix or remove that row and run the script again. The output files of the stopped run are not complete.
 - **No rows in outputs:** Your “complete series” filter is strict. Consider setting `TREAT_ZERO_AS_MISSING <- FALSE` or removing sentinel values from `MISSING_SENTINELS`.
 - **Too many rows dropped:** Check whether zeros truly are “no data” for your source. If not, disable the zero-as-missing rule.
 - **SSA slow:** Set `SSA_MAX_N` to cap per-row length, or `DO_SSA <- FALSE`.

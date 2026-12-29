@@ -218,22 +218,45 @@ date_keys <- date_cols
 pixels_kept_total    <- 0L
 pixels_dropped_total <- 0L
 
+# Read whole lines and check that every line gives one row. fread alone can jump
+# over a broken or empty line, and then that pixel is lost and another one is
+# written twice.
+con <- file(csv_path, open = "r")
+header_line <- readLines(con, n = 1L, warn = FALSE)
+blank_seen  <- FALSE
+stop_reading <- function(...) {
+  close(con)
+  stop(..., ". Fix the CSV and run again: the output files are not complete.", call. = FALSE)
+}
+
 repeat {
-  # fread in chunks; guard EOF “skip=… only has … lines” with tryCatch
-  DT <- tryCatch(
-    data.table::fread(
-      csv_path,
-      skip         = 1L + rows_read,
-      nrows        = CHUNK_ROWS,
-      header       = FALSE,
-      col.names    = hdr,                     # use original header for column names
-      showProgress = (chunk_idx %% 10L == 0L),
-      na.strings   = c("NA","NaN","","null","NULL"),
-      nThread      = N_THREADS
-    ),
-    error = function(e) data.table::data.table()
+  lines <- readLines(con, n = CHUNK_ROWS, warn = FALSE)
+  if (length(lines) == 0L) break  # EOF
+  
+  # Empty lines are allowed only at the end of the file
+  filled <- grepl("[^[:space:]]", lines, useBytes = TRUE)
+  if ((blank_seen && any(filled)) || is.unsorted(!filled)) {
+    stop_reading("Empty line in the CSV after data row ", rows_read + if (blank_seen) 0L else which(!filled)[1L] - 1L)
+  }
+  if (!all(filled)) blank_seen <- TRUE
+  lines <- lines[filled]
+  if (length(lines) == 0L) next
+  
+  DT <- data.table::fread(
+    text         = c(header_line, lines),
+    header       = TRUE,
+    showProgress = (chunk_idx %% 10L == 0L),
+    na.strings   = c("NA","NaN","","null","NULL"),
+    nThread      = N_THREADS
   )
-  if (nrow(DT) == 0L) break  # EOF
+  if (nrow(DT) != length(lines) || !identical(names(DT), hdr)) {
+    tc <- textConnection(lines)
+    n_fields <- utils::count.fields(tc, sep = ",", quote = "\"", comment.char = "")
+    close(tc)
+    bad <- which(is.na(n_fields) | n_fields != length(hdr))[1L]
+    if (is.na(bad)) stop_reading("Could not read data rows ", rows_read + 1L, " to ", rows_read + length(lines))
+    stop_reading("Data row ", rows_read + bad, " has ", n_fields[bad], " columns instead of ", length(hdr))
+  }
   
   chunk_idx <- chunk_idx + 1L
   
@@ -308,6 +331,8 @@ repeat {
                     rows_read, chunk_idx, kept, dropped))
   }
 }
+
+close(con)
 
 ## 6) Final messages ----------------------------------------------------------
 message("Done.")
