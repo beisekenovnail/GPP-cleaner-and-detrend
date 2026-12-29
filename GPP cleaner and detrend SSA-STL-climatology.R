@@ -36,7 +36,8 @@ invisible(lapply(need, require, character.only = TRUE))
 
 ## 1) Paths & configuration ---------------------------------------------------
 # >>> EDIT THIS ONE LINE <<<
-csv_path <- "/Users/beisekenovnail/Documents/2025 PHD/Dr. Feagin/tippy/R_codes/interesting_pixels/TW_GPP_2025_all_pixels.csv"
+csv_path <- "/path/to/TW_GPP_2025_all_pixels.csv"
+if (!file.exists(csv_path)) stop("Input CSV not found: ", csv_path, " (set csv_path at the top of the script)")
 
 out_dir  <- file.path(dirname(csv_path), "6claire_outputs")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
