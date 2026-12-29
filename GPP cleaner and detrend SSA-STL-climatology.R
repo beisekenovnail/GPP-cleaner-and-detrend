@@ -201,7 +201,9 @@ mk_empty_dt <- function(headers, id_cols_force_char) {
 data.table::fwrite(mk_empty_dt(output_headers, output_id_cols), out_noNA, append = FALSE)
 data.table::fwrite(mk_empty_dt(output_headers, output_id_cols), out_stl,  append = FALSE)
 data.table::fwrite(mk_empty_dt(output_headers, output_id_cols), out_clm,  append = FALSE)
-data.table::fwrite(mk_empty_dt(output_headers, output_id_cols), out_ssa,  append = FALSE)
+if (isTRUE(DO_SSA)) {
+  data.table::fwrite(mk_empty_dt(output_headers, output_id_cols), out_ssa, append = FALSE)
+}
 
 if (isTRUE(DO_SSA) && !HAS_RSSA) {
   message("NOTE: SSA fallbacks will be used (Rssa not available). Install 'Rssa' for true SSA.")
@@ -311,7 +313,11 @@ message("Done.")
 message(" - Saved: ", out_noNA)
 message(" - Saved: ", out_stl)
 message(" - Saved: ", out_clm)
-message(" - Saved: ", out_ssa)
+if (isTRUE(DO_SSA)) {
+  message(" - Saved: ", out_ssa)
+} else {
+  message(" - SSA skipped (DO_SSA is FALSE): no SSA file written in this run")
+}
 message(sprintf("Pixels kept (no NA after normalization): %d", pixels_kept_total))
 message(sprintf("Pixels dropped due to missing/sentinel/zero: %d", pixels_dropped_total))
 if (isTRUE(DO_SSA) && !HAS_RSSA) {

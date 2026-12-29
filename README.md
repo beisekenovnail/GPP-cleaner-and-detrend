@@ -91,7 +91,7 @@ Examples:
 
 - Keep zeros as valid data: `TREAT_ZERO_AS_MISSING <- FALSE`
 - Keep meta columns in outputs: `REMOVE_META_FROM_OUTPUTS <- FALSE`
-- Skip SSA: `DO_SSA <- FALSE`
+- Skip SSA: `DO_SSA <- FALSE` (`gpp_detrended_SSA.csv` is then not written)
 - Limit SSA to the most recent 800 columns: `SSA_MAX_N <- 800` (earlier dates are left empty in `gpp_detrended_SSA.csv`)
 
 ## How detrending works
