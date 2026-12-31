@@ -1,6 +1,6 @@
-# GPP-cleaner-and-detrend
+# GPP cleaner and detrend: STL, SSA and climatology detrending of satellite time series in R
 
-This repo contains an R workflow that cleans a very wide GPP CSV (rows = pixels, columns = dates) and produces three detrended variants plus a clean “no-NA” baseline, without blowing up memory on multi-GB files.
+This repo contains an R workflow that cleans a very wide gross primary productivity (GPP) CSV (rows = pixels, columns = dates) and produces three detrended variants plus a clean “no-NA” baseline, without blowing up memory on multi-GB files.
 
 It is built for files shaped like:
 
@@ -126,3 +126,5 @@ your_data/
 - **No rows in outputs:** Your “complete series” filter is strict. Consider setting `TREAT_ZERO_AS_MISSING <- FALSE` or removing sentinel values from `MISSING_SENTINELS`.
 - **Too many rows dropped:** Check whether zeros truly are “no data” for your source. If not, disable the zero-as-missing rule.
 - **SSA slow:** Set `SSA_MAX_N` to cap per-row length, or `DO_SSA <- FALSE`.
+
+Created by [Nail Beisekenov](https://nailbeisekenov.com).
